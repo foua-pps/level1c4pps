@@ -30,6 +30,7 @@ import satpy
 from packaging.version import Version
 from pyorbital.astronomy import get_alt_az, sun_zenith_angle
 from satpy.scene import Scene
+import xr
 
 from level1c4pps import (check_file_exists, compose_filename, dt64_to_datetime,
                          fix_timestamp_datatype, get_band_names,
@@ -41,6 +42,7 @@ from level1c4pps.seviri2pps_lib import (add_ancillary_datasets, get_lonlats,
 
 # Example:
 # 'W_XX-EUMETSAT-Darmstadt,IMG+SAT,MTI1+FCI-1C-RRAD-HRFI-FD--CHK-BODY--DIS-NC4E_C_EUMT_20250408093037_IDPFI_OPE_20250408092752_20250408092842_N_JLS_O_0057_0034.nc"
+
 
 logger = logging.getLogger('fci2pps')
 
@@ -61,10 +63,12 @@ PPS_TAGS = {"vis_06": "ch_r06",
             # Not used yet:
             "wv_63": "ch_tb67",
             "wv_73": "ch_tb73",
+            "ir_97": "ch_tb97",
             "ir_133": "ch_tb133",
-            "vis_05": "ch_rxx",
-            "vis_04": "ch_rxx",
-            "vis_09": "ch_rxx"}
+            "vis_05": "ch_r05",
+            "vis_04": "ch_r04",
+            "vis_09": "ch_r0914"}
+
 refl_bands = get_refl_bands(PPS_TAGS)
 ONE_IR_CHANNEL = "ir_105"
 
@@ -75,12 +79,6 @@ def set_header_and_band_attrs(scene, orbit_n=00000):
     ir_channel_obj = scene[ONE_IR_CHANNEL]
     scene.attrs['source'] = "fci2pps.py"
     set_header_and_band_attrs_defaults(scene, PPS_TAGS, ir_channel_obj, orbit_n=orbit_n)
-    for band in refl_bands:
-        if band not in scene:
-            continue
-        if scene[band].attrs['sun_zenith_angle_correction_applied'] == "False":
-            logger.warning(f"Setting sun_zenith_angle_correction_applied to True for band {band}")
-            scene[band].attrs['sun_zenith_angle_correction_applied'] = 'True'
 
 
 def get_solar_angles(scene, lons, lats):
