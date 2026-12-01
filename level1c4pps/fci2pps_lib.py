@@ -30,7 +30,6 @@ import satpy
 from packaging.version import Version
 from pyorbital.astronomy import get_alt_az, sun_zenith_angle
 from satpy.scene import Scene
-import xr
 
 from level1c4pps import (check_file_exists, compose_filename, dt64_to_datetime,
                          fix_timestamp_datatype, get_band_names,
